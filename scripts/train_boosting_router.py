@@ -1,4 +1,4 @@
-"""Train the CatBoost routing policy (``core/router/boosting.py``) from the offline oracle cache.
+"""Train the CatBoost routing policy (``core/router/boosting``) from the offline oracle cache.
 
 Data: ``generated/routing/oracle_routing.parquet``. One row per question, with the stored metric and cost of both the
 SLM and the LLM, the decisions of the two existing policies, and the router features (X1 + X2).
@@ -29,18 +29,15 @@ import pandas as pd
 from catboost import CatBoostRegressor
 from sklearn.model_selection import StratifiedGroupKFold
 
-X1 = ["n_docs", "q_tokens", "q_words", "q_ttr", "q_digits", "q_avg_word_len", "q_questions", "ctx_tokens",
-      "doc_tok_mean", "doc_tok_max", "doc_tok_std",
-      "lex_max", "lex_mean", "lex_min", "lex_std", "lex_gap12",
-      "bm25_max", "bm25_mean", "bm25_min", "bm25_std", "bm25_gap12"]
-X2 = ["cosL_max", "cosL_mean", "cosL_min", "cosL_std", "cosL_gap12", "cosL_n_above_06", "docdocL_cos_mean"]
-FEATURES = X1 + X2 + ["task"]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # repo root, for core.*
+
+from core.router.boosting.types import ROUTING_FEATURES as FEATURES, X1_FEATURES as X1, X2_FEATURES as X2
+
 CATBOOST = dict(iterations=400, depth=4, learning_rate=0.03, l2_leaf_reg=5, random_seed=0, verbose=0,
                 allow_writing_files=False, cat_features=["task"])
 ENCODER = {"encoder_name": "BAAI/bge-small-en-v1.5",
            "query_instruction": "Represent this sentence for searching relevant passages: ", "max_length": 512}
 QUALITY_GOALS = (0.90, 0.95, 0.99)
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # repo root, for core.*
 
 
 class Data:
