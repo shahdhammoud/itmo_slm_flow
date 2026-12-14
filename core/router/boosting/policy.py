@@ -1,21 +1,16 @@
 """Trained routing policy: a CatBoost model scores how much the large model would help per extra dollar."""
 
-from __future__ import annotations
-
 import asyncio
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import pandas as pd
+from catboost import CatBoostRegressor
 
 from core.router.boosting.extractor import BoostingFeatureExtractor
 from core.router.boosting.types import BoostingRouterConfig
-
-if TYPE_CHECKING:
-    from catboost import CatBoostRegressor
-
-    from core.router.features import TFeatureVector
-    from core.tasks import RAGTask
+from core.router.features import TFeatureVector
+from core.tasks import RAGTask
 
 DEFAULT_ARTIFACTS_DIR = Path("generated/routing")
 
@@ -42,8 +37,6 @@ class BoostingRoutingPolicy:
         threshold: float | None = None,
         extractor: BoostingFeatureExtractor | None = None,
     ) -> None:
-        from catboost import CatBoostRegressor
-
         self.config = BoostingRouterConfig.model_validate_json(
             Path(config_path).read_text(encoding="utf-8")
         )

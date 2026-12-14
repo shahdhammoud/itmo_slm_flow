@@ -1,19 +1,15 @@
 """Feature extraction for the CatBoost-based routing policy."""
 
-from __future__ import annotations
-
 import threading
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import numpy as np
+import tiktoken
 
 from core.router.boosting.bm25 import BM25Scorer
 from core.router.boosting.statistics import FeatureStats
 from core.router.boosting.text import STOPWORDS, words
 from core.router.boosting.types import EncoderFeatures, RoutingFeatures, StaticFeatures
-
-if TYPE_CHECKING:
-    import tiktoken
 
 
 class BoostingFeatureExtractor:
@@ -40,10 +36,8 @@ class BoostingFeatureExtractor:
         if max_length <= 0:
             raise ValueError("max_length must be greater than 0")
 
-        # Heavy ML dependencies stay lazy: importing this module does not require
-        # PyTorch or Transformers; they are needed only to instantiate the extractor.
+        # PyTorch and Transformers are needed only to instantiate the extractor.
         import torch
-        import tiktoken
         from transformers import AutoModel, AutoTokenizer
 
         self._torch: Any = torch
